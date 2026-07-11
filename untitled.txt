@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Papan Skor Pingpong + Musik Life Goes On</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #0f172a;
+            color: #ffffff;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .score-board {
+            background-color: #1e293b;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 20px;
+            color: #94a3b8;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        /* Kotak Info Teks Status Lokasi Bola Otomatis */
+        #gameInfo {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 1px solid #f59e0b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .teams-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .team-box {
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .team-red {
+            background: linear-gradient(135deg, #7f1d1d, #dc2626);
+            border: 2px solid #ef4444;
+        }
+
+        .team-blue {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            border: 2px solid #3b82f6;
+        }
+
+        /* Desain Tombol Visual Servis */
+        .serve-zone {
+            margin-top: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 8px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        /* Efek Menyala kalau Sisi Ini yang Memegang Bola */
+        .active-serve .serve-zone {
+            background: #ffffff;
+            border-color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        .team-name {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            width: 90%;
+            padding: 6px;
+            border-radius: 6px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .score-display {
+            font-family: 'Courier New', monospace;
+            font-size: 76px;
+            font-weight: bold;
+            margin: 10px 0;
+            user-select: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn {
+            border: none;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .btn:active { transform: scale(0.9); }
+        .btn-plus { background-color: #22c55e; }
+        .btn-minus { background-color: #64748b; }
+
+        .btn-reset {
+            background-color: #e2e8f0;
+            color: #1e293b;
+            border: none;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-reset:hover { background-color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <div class="score-board">
+        <h2>SKOR PINGPONG 11 POIN</h2>
+        
+        <div id="gameInfo">BOLA ADA DI SISI MERAH (Bola ke-1)</div>
+        
+        <div class="teams-container">
+            <div class="team-box team-red active-serve" id="boxRed">
+                <input type="text" class="team-name" id="nameRed" value="BARSOETID">
+                
+                <div class="serve-zone" onclick="pindahServisManual('Red')">
+                    <span>🏓</span><span>⚪</span>
+                </div>
+
+                <div class="score-display" id="scoreRed">0</div>
+                <div class="btn-group">
+                    <button class="btn btn-minus" onclick="tambahSkor('Red', -1)">-</button>
+                    <button class="btn btn-plus" onclick="tappedScore('Red')">+</button>
+                </div>
+            </div>
+
+            <div class="team-box team-blue" id="boxBlue">
+                <input type="text" class="team-name" id="nameBlue" value="ROBOT SLOW">
+                
+                <div class="serve-zone" onclick="pindahServisManual('Blue')">
+                    <span>🏓</span><span>⚪</span>
+                </div>
+
+                <div class="score-display" id="scoreBlue">0</div>
+                <div class="btn-group">
+                    <button class="btn btn-minus" onclick="tambahSkor('Blue', -1)">-</button>
+                    <button class="btn btn-plus" onclick="tappedScore('Blue')">+</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-reset" onclick="resetSkor()">RESET PERTANDINGAN</button>
+    </div>
+
+<script>
+    let skorRed = 0;
+    let skorBlue = 0;
+    let totalPukulan = 0; 
+    let serverAwalGame = "Red"; 
+    let serverSekarang = "Red"; 
+    let gameSelesai = false;
+
+    // Sistem Audio Digital untuk memutar melodi "Life Goes On" tanpa file eksternal
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let musicInterval;
+
+    function tappedScore(tim) {
+        if (gameSelesai) return;
+        tambahSkor(tim, 1);
+    }
+
+    function tambahSkor(tim, jumlah) {
+        if (gameSelesai && jumlah > 0) return;
+
+        if (tim === 'Red') {
+            skorRed += jumlah;
+            if (skorRed < 0) skorRed = 0;
+            document.getElementById('scoreRed').innerText = skorRed;
+        } else {
+            skorBlue += jumlah;
+            if (skorBlue < 0) skorBlue = 0;
+            document.getElementById('scoreBlue').innerText = skorBlue;
+        }
+
+        if (jumlah > 0) {
+            totalPukulan++;
+        } else if (jumlah < 0 && totalPukulan > 0) {
+            totalPukulan--; 
+        }
+
+        cekAturanServisDanMenang();
+    }
+
+    function pindahServisManual(timYangDipilih) {
+        if (gameSelesai) return;
+        serverAwalGame = timYangDipilih;
+        totalPukulan = 0; 
+        serverSekarang = timYangDipilih;
+        cekAturanServisDanMenang();
+    }
+
+    function cekAturanServisDanMenang() {
+        const namaRed = document.getElementById('nameRed').value;
+        const namaBlue = document.getElementById('nameBlue').value;
+        const infoDiv = document.getElementById('gameInfo');
+
+        let jatahServis = 2; 
+        if (skorRed >= 10 && skorBlue >= 10) {
+            jatahServis = 1; 
+        }
+
+        let urutanServis = Math.floor(totalPukulan / jatahServis) % 2;
+        
+        if (urutanServis === 0) {
+            serverSekarang = serverAwalGame;
+        } else {
+            serverSekarang = (serverAwalGame === "Red") ? "Blue" : "Red";
+        }
+
+        // Terapkan efek CSS active pada box penampung bola
+        if (serverSekarang === "Red") {
+            document.getElementById('boxRed').classList.add('active-serve');
+            document.getElementById('boxBlue').classList.remove('active-serve');
+        } else {
+            document.getElementById('boxBlue').classList.add('active-serve');
+            document.getElementById('boxRed').classList.remove('active-serve');
+        }
+
+        let poinKeberapa = (totalPukulan % jatahServis) + 1;
+        let sisiTeks = serverSekarang === "Red" ? "SISI MERAH" : "SISI BIRU";
+        
+        // Teks Otomatis Bola Ada Di Mana
+        infoDiv.innerText = `BOLA ADA DI ${sisiTeks} (${poinKeberapa}/2 Servis)`;
+
+        // CEK JIKA SUDAH SAMPAI POIN 11 & SELISIH 2 POIN (MENANG)
+        if ((skorRed >= 11 && (skorRed - skorBlue) >= 2)) {
+            infoDiv.innerText = `🏆 ${namaRed} MENANG! 🏆`;
+            setTampilanMenang();
+            putarLaguLifeGoesOn();
+            gameSelesai = true;
+        } else if ((skorBlue >= 11 && (skorBlue - skorRed) >= 2)) {
+            infoDiv.innerText = `🏆 ${namaBlue} MENANG! 🏆`;
+            setTampilanMenang();
+            putarLaguLifeGoesOn();
+            gameSelesai = true;
+        } else {
+            infoDiv.style.background = "rgba(245, 158, 11, 0.2)";
+            infoDiv.style.color = "#fbbf24";
+            infoDiv.style.borderColor = "#f59e0b";
+            gameSelesai = false;
+        }
+    }
+
+    function setTampilanMenang() {
+        const infoDiv = document.getElementById('gameInfo');
+        infoDiv.style.background = "rgba(34, 197, 94, 0.2)";
+        infoDiv.style.color = "#22c55e";
+        infoDiv.style.borderColor = "#22c55e";
+    }
+
+    // FUNGSI MEMUTAR MELODI LAGU "LIFE GOES ON" OTOMATIS LEWAT BROWSER
+    function playTone(freq, duration, type = "sine") {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.type = type;
+        osc.frequency.value = freq;
+        
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function putarLaguLifeGoesOn() {
+        if (musicInterval) clearInterval(musicInterval);
+        
+        // Notasi nada santai reff / bait teras utama "Life goes on..."
+        const melodi = [
+            392, 440, 494, 587, 0, 587, 523, 494, 440, 392, 0,
+            440, 440, 494, 440, 392, 330, 0,
+            392, 440, 494, 587, 0, 587, 659, 587, 523, 494, 0
+        ];
+        
+        let index = 0;
+        musicInterval = setInterval(() => {
+            if (!gameSelesai) {
+                clearInterval(musicInterval);
+                return;
+            }
+            if (melodi[index] > 0) {
+                playTone(melodi[index], 0.4, "triangle");
+            }
+            index = (index + 1) % melodi.length;
+        }, 350);
+    }
+
+    function resetSkor() {
+        if (confirm("Reset ulang papan skor ke 0 - 0?")) {
+            skorRed = 0;
+            skorBlue = 0;
+            totalPukulan = 0;
+            serverAwalGame = "Red";
+            serverSekarang = "Red";
+            gameSelesai = false;
+            
+            if (musicInterval) clearInterval(musicInterval);
+
+            document.getElementById('scoreRed').innerText = "0";
+            document.getElementById('scoreBlue').innerText = "0";
+            
+            cekAturanServisDanMenang();
+        }
+    }
+</script>
+
+</body>
+</html>
